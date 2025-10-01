@@ -16,6 +16,19 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: false }));
 
+app.use('/api', (req, res, next) => {
+  const source = req.headers['x-source'];
+
+  if (source !== 'api-gateway') {
+    return res.status(403).json({
+      success: false,
+      message: 'Direct access not allowed'
+    });
+  }
+
+  next();
+});
+
 // Routes
 app.use('/api/reviews', require('./routes'));
 
